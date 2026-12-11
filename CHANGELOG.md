@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased – Publication preparation
+
+- Add MIT license for the starter source and documentation.
+- Document successful Windows and Linux smoke tests, Linux Wi-Fi-off check and initial GitHub Actions runs.
+- No application code changes.
+
 ## v0.1.1 – Guided first-run setup
 
 - Fix: reuse an installed supported 7B model instead of requiring a second download.
