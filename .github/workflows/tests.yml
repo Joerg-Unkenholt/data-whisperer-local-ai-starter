@@ -14,3 +14,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
+      - name: Windows launcher smoke test (help only)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call START_WINDOWS.bat --help

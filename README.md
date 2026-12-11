@@ -14,19 +14,22 @@ This is a design choice, not a measured superiority claim. Installation time, us
 
 ## Quick start (Windows)
 
-1. Install [Python 3.12](https://www.python.org/downloads/) and [Ollama](https://ollama.com/download/windows) from their official sites. Start Ollama. Internet is required to obtain these dependencies and the model.
-2. For local-only operation, set the Windows user environment variables `OLLAMA_NO_CLOUD=1` and `OLLAMA_HOST=127.0.0.1:11434`, then fully quit and restart Ollama. See the [official configuration guide](https://docs.ollama.com/faq). This affects Ollama for the current Windows user, including other clients. Do not expose its port to your network.
-3. Extract this repository into its own folder. Open a terminal there and run:
+1. Extract the complete project into a separate folder and double-click `START_WINDOWS.bat`.
+2. If Python 3.12+ or Ollama is missing, follow the instructions in the window. Install them from their official sites ([Python](https://www.python.org/downloads/), [Ollama](https://ollama.com/download/windows)). Start Ollama from the Windows Start menu. Neither application is silently installed or updated by this starter.
+3. The starter reuses a supported installed model. If both Qwen tags are present, choose one. If neither is present, approve the approximately 1 GB download of `qwen2.5:1.5b`. Internet and sufficient disk space are required for downloads. Existing models are not removed.
+4. A real local response check runs before the chat opens. Type `/reset` to clear the conversation or `/exit` to stop.
+
+For local-only operation, set the Windows user environment variables `OLLAMA_NO_CLOUD=1` and `OLLAMA_HOST=127.0.0.1:11434`, then fully quit and restart Ollama. See the [official configuration guide](https://docs.ollama.com/faq). This affects Ollama for the current Windows user, including other clients. Do not expose its port to your network. The starter does not modify these settings automatically; disconnect the network for a strict offline trial.
+
+For the command-line learning path, open a terminal in the project directory:
 
 ```powershell
-ollama pull qwen2.5:1.5b
+py -3.12 -m local_ai --setup
 py -3.12 -m local_ai --check
-py -3.12 -m local_ai
+py -3.12 -m local_ai --model qwen2.5:7b
 ```
 
-Alternatively double-click `START_WINDOWS.bat` after installing the model. Type `/reset` to clear the conversation or `/exit` to stop. If `ollama` is not recognized, reopen the terminal after installation.
-
-Already have the 7B variant? Use `py -3.12 -m local_ai --model qwen2.5:7b` (or `ollama pull qwen2.5:7b` if missing). The [model library](https://ollama.com/library/qwen2.5) lists approximately 1 GB for the 1.5B model and 4.7 GB for the 7B model. Model storage is not the same as runtime memory; the smaller model may be less reliable. Python and Ollama require additional disk space. Linux/macOS users can replace `py -3.12` with `python3` if Python 3.12+ and Ollama are installed; these platforms are not part of a verified deployment yet.
+`--setup` is interactive and asks before requesting a download through the local Ollama API. Without `--setup`, the program never requests a model download. `--check` alone sends one short synthetic prompt and exits; it does not judge answer quality. The launcher defaults to German, `START_WINDOWS.bat --language en` selects English. The model library lists roughly 1 GB for 1.5B and 4.7 GB for 7B: [Qwen model library](https://ollama.com/library/qwen2.5). Ollama and Python need extra disk space. Linux/macOS users can replace `py -3.12` with `python3` (3.12+) if Ollama is running; live deployment on these systems remains unverified.
 
 ## Try it
 
@@ -38,7 +41,7 @@ Ask for a simple explanation, then ask a follow-up. Read `local_ai/client.py` to
 py -3.12 -m unittest discover -s tests -v
 ```
 
-Tests use an in-process fake HTTP server or mock client, without a model download or external network access. The workflow in `.github/workflows/tests.yml` is prepared for Windows and Linux CI; it has not yet run on GitHub. `--check` is a separate real-model connectivity test. For a real offline check, disconnect Wi-Fi and Ethernet after model setup, then run `--check` again.
+35 automated tests use local fake HTTP servers or mock clients, without a model download or external network access. They cover model reuse, consent, retry, download progress and errors as well as chat. The workflow in `.github/workflows/tests.yml` is prepared for Windows and Linux CI, including a Windows launcher help smoke test; it has not yet run on GitHub. `--check` is a separate real-model connectivity test. For a real offline check, disconnect Wi-Fi and Ethernet after model setup, then run `--check` again.
 
 ## Boundaries
 
@@ -48,4 +51,4 @@ The Python client targets only `127.0.0.1` and does not follow redirects or use 
 
 Created as an AI-assisted software engineering learning project under the Data Whisperer brand. The public starter is intentionally separate from a broader private local-AI development initiative. The present Git history starts with this scaffold, not the earlier private prototypes. See [development notes](docs/LEARNING_PATH.md).
 
-**Status:** v0.1.0, private review candidate. Distribution license and live Windows/offline checks pending. See [release checklist](docs/RELEASE_CHECKLIST.md). Third-party software and models retain their own licenses.
+**Status:** v0.1.1, private review candidate. Distribution license and live Windows/offline checks pending. See [release checklist](docs/RELEASE_CHECKLIST.md). Third-party software and models retain their own licenses.

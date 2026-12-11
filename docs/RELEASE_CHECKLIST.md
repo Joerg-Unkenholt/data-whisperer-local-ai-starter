@@ -1,9 +1,10 @@
 # Before publication / Vor Veröffentlichung
 
 - [x] Separate starter source tree; no private project snapshots imported.
-- [x] Automated local unit and HTTP simulation tests (12 passed in Linux, Python 3.13.5).
+- [x] Automated local unit and HTTP simulation tests (35 passed in Linux; simulated Ollama).
 - [x] Local Git history and bilingual documentation created.
-- [ ] Test Windows Python 3.12 launcher and both model choices as appropriate.
+- [ ] Test Windows launcher with an existing 7B model, with the smaller model, and on a clean Windows account with no model. Verify consent and recovery after an interrupted download.
+- [ ] Verify first-time prerequisite installation guidance with an independent beginner.
 - [ ] Run a real `--check`, repeat with network disconnected.
 - [ ] Run GitHub Actions on Windows and Linux after pushing privately.
 - [ ] Review all tracked files and Git history for secrets and personal paths.

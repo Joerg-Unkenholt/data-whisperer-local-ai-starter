@@ -47,6 +47,50 @@ class OllamaClient:
         return [entry["name"] for entry in entries
                 if isinstance(entry, dict) and isinstance(entry.get("name"), str)]
 
+    def pull(self, model, progress=print):
+        """Ask local Ollama to download one supported model, with progress."""
+        if model not in MODELS:
+            raise LocalAIError("Unsupported model tag.")
+        conn = http.client.HTTPConnection("127.0.0.1", self.port,
+                                         timeout=self.timeout)
+        last = None
+        try:
+            body = json.dumps({"model": model, "stream": True}).encode("utf-8")
+            conn.request("POST", "/api/pull", body=body,
+                         headers={"Content-Type": "application/json"})
+            response = conn.getresponse()
+            if response.status != 200:
+                raise LocalAIError(f"Model download: HTTP {response.status}.")
+            while True:
+                raw = response.readline(65537)
+                if not raw:
+                    break
+                if len(raw) > 65536:
+                    raise LocalAIError("Oversized download status.")
+                item = json.loads(raw)
+                if not isinstance(item, dict) or item.get("error"):
+                    raise LocalAIError("Model download failed. Check internet and free disk space.")
+                status = item.get("status")
+                if not isinstance(status, str):
+                    raise LocalAIError("Invalid download status.")
+                # Print only a fixed message and numeric progress, not server text.
+                total, done = item.get("total"), item.get("completed")
+                if type(total) is int and type(done) is int and total > 0 and 0 <= done <= total:
+                    message = f"Download: {done * 100 // total}%"
+                else:
+                    message = "Download: working / laeuft"
+                if message != last:
+                    progress(message)
+                    last = message
+                if status == "success":
+                    progress("Download OK")
+                    return
+            raise LocalAIError("Download ended without success. Restart to retry.")
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            raise LocalAIError("Download interrupted. Check internet and disk space; retry setup.") from exc
+        finally:
+            conn.close()
+
     def chat(self, model, messages):
         if model not in MODELS:
             raise LocalAIError("Choose one of the supported local model tags.")
